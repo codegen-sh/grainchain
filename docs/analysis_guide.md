@@ -20,11 +20,11 @@ The Grainchain benchmark analysis system provides powerful tools to:
 Compare two providers to see which performs better:
 
 ```bash
-grainchain analysis compare --provider1 local --provider2 e2b --days 30 --chart
+grainchain analysis compare --provider1 local --provider2 blaxel --days 30 --chart
 ```
 
 This will:
-- Compare the last 30 days of data between local and e2b providers
+- Compare the last 30 days of data between local and blaxel providers
 - Show improvements and regressions
 - Generate a comparison chart
 
@@ -71,13 +71,16 @@ Compare performance between two providers.
 **Examples:**
 ```bash
 # Basic comparison
-grainchain analysis compare --provider1 local --provider2 e2b
+grainchain analysis compare --provider1 local --provider2 blaxel
 
 # With chart generation
-grainchain analysis compare --provider1 local --provider2 e2b --chart --chart-type radar
+grainchain analysis compare --provider1 local --provider2 blaxel --chart --chart-type radar
+
+# Compare Blaxel with E2B
+grainchain analysis compare --provider1 blaxel --provider2 e2b --chart
 
 # Save detailed report
-grainchain analysis compare --provider1 local --provider2 e2b --output comparison_report.html
+grainchain analysis compare --provider1 local --provider2 blaxel --output comparison_report.html
 ```
 
 ### `grainchain analysis trends`
@@ -93,6 +96,9 @@ Analyze performance trends over time.
 
 **Examples:**
 ```bash
+# Analyze success rate trends for blaxel provider
+grainchain analysis trends --provider blaxel --metric success_rate
+
 # Analyze success rate trends for local provider
 grainchain analysis trends --provider local --metric success_rate
 
@@ -323,9 +329,13 @@ results = parser.load_all_results()
 
 # Compare providers
 comparator = BenchmarkComparator(parser)
-comparison = comparator.compare_providers("local", "e2b", days=30)
+comparison = comparator.compare_providers("local", "blaxel", days=30)
 
 print(comparison.summary)
+
+# Also compare Blaxel with E2B
+blaxel_vs_e2b = comparator.compare_providers("blaxel", "e2b", days=30)
+print(blaxel_vs_e2b.summary)
 ```
 
 ### Programmatic Report Generation

@@ -92,6 +92,7 @@ if not e2b_info.available:
 | Provider | Dependencies | Environment Variables | Install Command |
 |----------|-------------|----------------------|-----------------|
 | **Local** | None | None | Built-in ✅ |
+| **Blaxel** | `blaxel` | `BL_API_KEY`, `BL_WORKSPACE` | `pip install grainchain[blaxel]` |
 | **E2B** | `e2b` | `E2B_API_KEY` | `pip install grainchain[e2b]` |
 | **Modal** | `modal` | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | `pip install grainchain[modal]` |
 | **Daytona** | `daytona` | `DAYTONA_API_KEY` | `pip install daytona-sdk` |
@@ -106,12 +107,13 @@ Compare sandbox providers with comprehensive performance testing:
 ```bash
 # Test individual providers
 python benchmarks/scripts/grainchain_benchmark.py --providers local
+python benchmarks/scripts/grainchain_benchmark.py --providers blaxel
 python benchmarks/scripts/grainchain_benchmark.py --providers e2b
 python benchmarks/scripts/grainchain_benchmark.py --providers daytona
 python benchmarks/scripts/grainchain_benchmark.py --providers morph
 
 # Test multiple providers at once
-python benchmarks/scripts/grainchain_benchmark.py --providers local e2b --iterations 3
+python benchmarks/scripts/grainchain_benchmark.py --providers local blaxel e2b --iterations 3
 
 # Generate automated summary report
 python benchmarks/scripts/auto_publish.py --generate-summary
@@ -123,7 +125,7 @@ Run comprehensive benchmarks across all available providers:
 
 ```bash
 # Run full benchmark suite with all providers
-python benchmarks/scripts/grainchain_benchmark.py --providers local e2b modal daytona morph --iterations 3
+python benchmarks/scripts/grainchain_benchmark.py --providers local blaxel e2b modal daytona morph --iterations 3
 
 # Run automated benchmark and generate summary (used by CI)
 python benchmarks/scripts/auto_publish.py --run-benchmark
@@ -147,6 +149,7 @@ Latest benchmark results (updated 2025-07-06):
 | Provider | Success Rate | Avg Time (s) | Status | Performance |
 |----------|--------------|--------------|--------|-------------|
 | **Local** | 100.0% | 1.39 | ✅ Production Ready | ⚡ Fastest |
+| **Blaxel** | - | - | ❓ Not tested | 🚀 Native async support |
 | **E2B** | - | - | ❓ Not tested | 🚀 Cloud-based |
 | **Daytona** | - | - | ❓ Not tested | 🛡️ Comprehensive |
 | **Morph** | - | - | ❌ Payment required | 🚀 Instant Snapshots |
@@ -154,6 +157,7 @@ Latest benchmark results (updated 2025-07-06):
 > **Performance Notes**:
 >
 > - **Local**: ✅ **Production-ready** with 100% success rate, fastest execution, perfect for development/testing
+> - **Blaxel**: Cloud sandboxes with fast startup time and automatic snapshots
 > - **E2B**: Production-ready cloud sandboxes (requires API key setup)
 > - **Daytona**: Full workspace environments with comprehensive tooling
 > - **Morph**: Custom base images with instant snapshots (requires paid plan)
@@ -191,10 +195,10 @@ For more statistically significant results, you can run high-iteration benchmark
 ./scripts/benchmark_high_iteration.sh 50
 
 # Run 100 iterations on specific providers
-./scripts/benchmark_high_iteration.sh 100 "local e2b"
+./scripts/benchmark_high_iteration.sh 100 "local blaxel e2b"
 
 # Using the CLI command
-uv run grainchain benchmark-high-iteration --iterations 50 --providers "local e2b"
+uv run grainchain benchmark-high-iteration --iterations 50 --providers "local blaxel e2b"
 ```
 
 **GitHub Action (Manual Trigger):**
@@ -213,7 +217,7 @@ uv run grainchain benchmark-high-iteration --iterations 50 --providers "local e2
 
 ## 🎯 Why Grainchain?
 
-The sandbox ecosystem is rapidly expanding with providers like [E2B](https://e2b.dev/), [Daytona](https://daytona.io/), [Morph](https://morph.dev/), and others. Each has different APIs and capabilities, creating:
+The sandbox ecosystem is rapidly expanding with providers like [Blaxel](https://blaxel.ai/), [E2B](https://e2b.dev/), [Daytona](https://daytona.io/), [Morph](https://morph.dev/), and others. Each has different APIs and capabilities, creating:
 
 - **Vendor Lock-in**: Applications become tightly coupled to specific providers
 - **Learning Curve**: Developers must learn multiple APIs
@@ -253,6 +257,9 @@ Grainchain solves these problems with a unified interface that abstracts provide
 ```bash
 # Basic installation
 pip install grainchain
+
+# With Blaxel support
+pip install grainchain[blaxel]
 
 # With E2B support
 pip install grainchain[e2b]
@@ -310,6 +317,7 @@ grainchain install-hooks
 
 | Provider    | Status       | Features                                         |
 | ----------- | ------------ | ------------------------------------------------ |
+| **Blaxel**  | ✅ Supported | Custom Docker images, automatic snapshots, 25ms startup |
 | **E2B**     | ✅ Supported | Code interpreter, custom images, file operations |
 | **Daytona** | ✅ Supported | Development environments, workspace management   |
 | **Morph**   | ✅ Supported | Custom base images, instant snapshots, <250ms startup |
@@ -384,6 +392,9 @@ async with Sandbox() as sandbox:
 from grainchain import Sandbox
 
 # Use specific provider
+async with Sandbox(provider="blaxel") as sandbox:
+    result = await sandbox.execute("echo 'Using Blaxel'")
+
 async with Sandbox(provider="e2b") as sandbox:
     result = await sandbox.execute("echo 'Using E2B'")
 
@@ -458,7 +469,11 @@ async with Sandbox(provider="local") as sandbox:
 
 ```bash
 # Default provider
-export GRAINCHAIN_DEFAULT_PROVIDER=e2b
+export GRAINCHAIN_DEFAULT_PROVIDER=blaxel
+
+# Blaxel configuration (optional - can use CLI auth)
+export BL_API_KEY=your-blaxel-key
+export BL_WORKSPACE=your-workspace
 
 # E2B configuration
 export E2B_API_KEY=your-e2b-key
@@ -478,9 +493,16 @@ export MORPH_TEMPLATE=custom-base-image
 Create `grainchain.yaml` in your project root:
 
 ```yaml
-default_provider: e2b
+default_provider: blaxel
 
 providers:
+  blaxel:
+    api_key: ${BL_API_KEY}
+    workspace: ${BL_WORKSPACE}
+    image: blaxel/prod-base:latest
+    region: us-pdx-1
+    timeout: 300
+
   e2b:
     api_key: ${E2B_API_KEY}
     template: python-data-science
@@ -582,6 +604,7 @@ All code is automatically checked with:
 - [x] Core interface design
 - [x] Base provider abstraction
 - [x] Configuration system
+- [x] Blaxel provider implementation
 - [x] E2B provider implementation
 - [x] Daytona provider implementation
 - [x] Morph provider implementation
@@ -619,7 +642,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 ## 🙏 Acknowledgments
 
 - Inspired by [Langchain](https://github.com/langchain-ai/langchain) for LLM abstraction
-- Built for the [E2B](https://e2b.dev/), [Daytona](https://daytona.io/), and [Morph](https://morph.dev/) communities
+- Built for the [Blaxel](https://blaxel.ai/), [E2B](https://e2b.dev/), [Daytona](https://daytona.io/), and [Morph](https://morph.dev/) communities
 - Thanks to all contributors and early adopters
 
 ---

@@ -31,6 +31,12 @@ class ProviderDiscovery:
             "install_command": None,
             "description": "Local Docker-based sandbox provider",
         },
+        "blaxel": {
+            "dependencies": ["blaxel"],
+            "env_vars": ["BL_API_KEY", "BL_WORKSPACE"],  # Blaxel use BL_API_KEY and BL_WORKSPACE but also supports CLI auth
+            "install_command": "pip install grainchain[blaxel]",
+            "description": "Blaxel sandbox provider",
+        },
         "e2b": {
             "dependencies": ["e2b"],
             "env_vars": ["E2B_API_KEY"],

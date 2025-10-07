@@ -10,6 +10,7 @@ import asyncio
 
 from grainchain import (
     Providers,
+    create_blaxel_sandbox,
     create_e2b_sandbox,
     create_local_sandbox,
     create_sandbox,
@@ -59,8 +60,19 @@ async def factory_functions_example():
         result = await sandbox.execute("echo 'Custom timeout sandbox'")
         print(f"   Output: {result.stdout.strip()}")
 
+    # Blaxel sandbox (if available)
+    print("\n3. Blaxel sandbox example:")
+    try:
+        sandbox = create_blaxel_sandbox(memory=4096, ttl="1h", ttl_idle="30m")
+        print("   Blaxel sandbox created successfully!")
+        print("   - TTL: 1 hour maximum lifetime")
+        print("   - Idle timeout: 30 minutes of inactivity")
+        # Note: Would need Blaxel credentials to actually use
+    except Exception as e:
+        print(f"   Blaxel not available: {e}")
+
     # E2B sandbox (if available)
-    print("\n3. E2B sandbox example:")
+    print("\n4. E2B sandbox example:")
     try:
         sandbox = create_e2b_sandbox(template="python")
         print("   E2B sandbox created successfully!")

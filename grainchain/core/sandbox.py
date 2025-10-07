@@ -60,6 +60,10 @@ class Sandbox:
         """Create a provider instance from name."""
         provider_config = self._config_manager.get_provider_config(provider_name)
 
+        if provider_name == "blaxel":
+            from grainchain.providers.blaxel import BlaxelProvider
+
+            return BlaxelProvider(provider_config)
         if provider_name == "e2b":
             from grainchain.providers.e2b import E2BProvider
 

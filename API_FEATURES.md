@@ -28,6 +28,7 @@ Grainchain provides a unified Python interface for interacting with various sand
 
 | Provider | Status | Specialization |
 |----------|--------|----------------|
+| **Blaxel** | ✅ Production Ready | Custom Docker images, automatic snapshots, 25ms startup |
 | **E2B** | ✅ Production Ready | Custom Docker images, development environments |
 | **Morph** | ✅ Production Ready | Memory snapshots, instant state management |
 | **Daytona** | ✅ Production Ready | Cloud development workspaces |
@@ -239,6 +240,7 @@ async with Sandbox(provider="e2b") as sandbox:
 | Provider | Snapshot Type | Creation Speed | Restoration Speed | Preserves Processes | Notes |
 |----------|---------------|----------------|-------------------|-------------------|-------|
 | **Morph** | Memory | <250ms | <500ms | ✅ Yes | True pause/resume functionality |
+| **Blaxel** | Automatic | Instant | 25-50ms | ✅ Yes | Automatic state management |
 | **E2B** | Filesystem | 2-10s | 5-15s | ❌ No | Template-based restoration |
 | **Local** | Filesystem | 1-5s | 1-3s | ❌ No | Directory-based snapshots |
 | **Daytona** | Filesystem | 3-8s | 5-12s | ❌ No | Workspace state preservation |
@@ -283,6 +285,86 @@ async with Sandbox(provider="morph") as sandbox:
 ## Custom Docker Support
 
 ### Current Docker Support by Provider
+
+#### Blaxel Provider - Full Custom Docker Support ✅
+
+**Capabilities:**
+- Custom Docker images with automatic image management
+- Configurable memory allocation
+- Regional deployment options
+- Port forwarding support
+- TTL (Time To Live) configuration for sandbox lifecycle
+- Workspace-based authentication
+
+**Configuration:**
+```python
+config = SandboxConfig(
+    image="blaxel/prod-base:latest",
+    provider_config={
+        "name": "my-custom-sandbox",      # Custom sandbox name
+        "memory": 8192,                   # Memory in MB (default: 4096)
+        "region": "us-pdx-1",             # Deployment region
+        "ttl": "2h",                      # TTL with human-readable format (optional)
+        "ttl_idle": "30m",                # Delete after 30 minutes of inactivity (optional)
+        "expires": "2025-12-31T23:59:59Z", # Absolute expiration date (optional)
+        "ports": [                        # Port configuration
+            {"target": 3000, "protocol": "HTTP"},
+            {"target": 8080, "protocol": "HTTP"}
+        ],
+        "api_key": "your-api-key",        # API key (optional if using CLI auth)
+        "workspace": "your-workspace"     # Workspace name (optional if using CLI auth)
+    }
+)
+
+async with Sandbox(provider="blaxel", config=config) as sandbox:
+    # Runs in your configured Docker environment
+    result = await sandbox.execute("python --version")
+```
+
+**TTL (Time To Live) Configuration:**
+
+Blaxel supports three types of lifecycle management:
+
+1. **`ttl`** - Maximum lifetime of the sandbox
+   - Accepts human-readable formats: `"30s"`, `"10m"`, `"2h"`, `"1d"`
+   - Also accepts seconds as an integer for backwards compatibility
+   - Sandbox terminates after this duration from creation
+   
+2. **`ttl_idle`** - Idle timeout for automatic cleanup
+   - Accepts human-readable formats: `"30m"`, `"1h"`, `"2h"`
+   - Sandbox terminates after this duration of inactivity
+   - Useful for development environments that should clean up when unused
+   
+3. **`expires`** - Absolute expiration date
+   - ISO 8601 format: `"2025-10-07T14:53:46Z"`
+   - Sandbox terminates at this specific date/time
+   - Useful for time-limited access or scheduled cleanup
+
+**Examples:**
+```python
+# Short-lived CI/CD pipeline (10 minutes)
+ci_config = {"ttl": "10m"}
+
+# Development environment with idle cleanup (2 hours active, 30 min idle)
+dev_config = {"ttl": "2h", "ttl_idle": "30m"}
+
+# Time-limited demo until end of day
+demo_config = {"expires": "2025-10-07T17:00:00Z"}
+```
+
+**Authentication Methods:**
+1. **CLI Authentication (Recommended for local development):**
+   ```bash
+   bl login YOUR-WORKSPACE
+   ```
+
+2. **Environment Variables:**
+   ```bash
+   export BL_API_KEY='your-api-key'
+   export BL_WORKSPACE='your-workspace'
+   ```
+
+3. **Provider Config (Shown above)**
 
 #### E2B Provider - Full Custom Docker Support ✅
 
@@ -439,6 +521,7 @@ async with Sandbox(provider="docker", config=config) as sandbox:
 
 | Provider | Docker Support | Custom Images | Dockerfile | Base Images | Status |
 |----------|----------------|---------------|------------|-------------|--------|
+| **Blaxel** | ✅ Full | ✅ Yes | ✅ Yes | ✅ Multiple | Production |
 | **E2B** | ✅ Full | ✅ Yes | ✅ e2b.Dockerfile | ✅ Multiple | Production |
 | **Morph** | ✅ Partial | ❌ No | ❌ No | ✅ Curated | Production |
 | **Modal** | ✅ Full | ✅ Yes | ✅ Programmatic | ✅ Registry | Production |
@@ -450,18 +533,18 @@ async with Sandbox(provider="docker", config=config) as sandbox:
 
 ### Feature Support Matrix
 
-| Feature | E2B | Morph | Daytona | Modal | Local | Docker* |
-|---------|-----|-------|---------|-------|-------|---------|
-| **Core Execution** | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
-| **File Operations** | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
-| **Filesystem Snapshots** | ✅ | ❌ | ✅ | ✅ | ✅ | 🚧 |
-| **Memory Snapshots** | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
-| **Terminate/Wake-up** | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
-| **Custom Docker** | ✅ | ❌ | ❌ | ✅ | ❌ | 🚧 |
-| **Base Images** | ✅ | ✅ | ✅ | ✅ | ❌ | 🚧 |
-| **Resource Limits** | ✅ | ✅ | ✅ | ✅ | ❌ | 🚧 |
-| **Persistent Storage** | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
-| **Network Access** | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
+| Feature | Blaxel | E2B | Morph | Daytona | Modal | Local | Docker* |
+|---------|--------|-----|-------|---------|-------|-------|---------|
+| **Core Execution** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
+| **File Operations** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
+| **Filesystem Snapshots** | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | 🚧 |
+| **Memory Snapshots** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
+| **Terminate/Wake-up** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
+| **Custom Docker** | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | 🚧 |
+| **Base Images** | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 🚧 |
+| **Resource Limits** | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 🚧 |
+| **Persistent Storage** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
+| **Network Access** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
 
 *Docker provider features are planned
 
@@ -469,6 +552,7 @@ async with Sandbox(provider="docker", config=config) as sandbox:
 
 | Provider | Startup Time | Execution Overhead | Snapshot Creation | Snapshot Restoration |
 |----------|--------------|-------------------|-------------------|---------------------|
+| **Blaxel** | 1-5s | Minimal | Automatic | 25-50ms |
 | **E2B** | 5-15s | Low | 2-10s | 5-15s |
 | **Morph** | <250ms | Minimal | <250ms | <500ms |
 | **Daytona** | 10-30s | Low | 3-8s | 5-12s |
@@ -479,6 +563,7 @@ async with Sandbox(provider="docker", config=config) as sandbox:
 
 | Provider | Pricing Model | Cost Efficiency | Free Tier |
 |----------|---------------|-----------------|-----------|
+| **Blaxel** | Usage-based | High for production | ✅ Available |
 | **E2B** | Per-minute usage | High for development | ✅ Available |
 | **Morph** | Per-instance + snapshots | High for long-running | ❌ Paid only |
 | **Daytona** | Workspace-based | Medium | ✅ Available |
@@ -560,7 +645,7 @@ async def snapshot_workflow():
 
 ```python
 async def compare_providers():
-    providers = ["local", "e2b", "morph"]
+    providers = ["local", "blaxel", "e2b", "morph"]
     results = {}
 
     for provider in providers:
@@ -620,22 +705,23 @@ Choose your provider based on your needs:
 
 📊 **Performance Priority**
 ├── Fastest startup → Local (development only)
-├── Fastest snapshots → Morph (<250ms)
-└── Balanced performance → E2B or Modal
+├── Fastest snapshots → Blaxel (automatic)
+└── Balanced performance → Blaxel, E2B or Modal
 
 🔧 **Feature Requirements**
 ├── Memory snapshots → Morph (only option)
-├── Custom Docker → E2B or Modal
+├── Custom Docker → Blaxel, E2B or Modal
+├── TTL configuration → Blaxel (automatic cleanup)
 ├── Long-running processes → Morph (terminate/wake-up)
 └── Simple file operations → Any provider
 
 💰 **Cost Considerations**
-├── Free development → Local, E2B (free tier), Modal (free tier)
-├── Production efficiency → Morph (pay for what you use)
+├── Free development → Local, Blaxel (free tier), E2B (free tier), Modal (free tier)
+├── Production efficiency → Blaxel or Morph (pay for what you use)
 └── Batch processing → Modal (serverless pricing)
 
 🏗️ **Use Case Specific**
-├── CI/CD pipelines → E2B (Docker support)
+├── CI/CD pipelines → Blaxel or E2B (Docker support with TTL)
 ├── Interactive development → Morph (memory snapshots)
 ├── Data processing → Modal (scalable compute)
 ├── Local testing → Local (no overhead)
@@ -712,6 +798,7 @@ Grainchain provides a powerful, unified interface for sandbox management with:
 ✅ **Type-safe** Python interface with async support
 
 **Key Takeaways:**
+- Use **Blaxel** for production-ready cloud sandboxes with automatic snapshots and custom Docker images
 - Use **Morph** for memory snapshots and instant state management
 - Use **E2B** for custom Docker environments and development
 - Use **Modal** for scalable compute with custom images

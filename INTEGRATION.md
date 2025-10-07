@@ -288,6 +288,8 @@ class AppConfig:
     default_provider: str = "local"
     default_timeout: int = 300
     max_concurrent_sandboxes: int = 10
+    blaxel_api_key: str = ""
+    blaxel_workspace: str = ""
     e2b_api_key: str = ""
     morph_api_key: str = ""
     daytona_api_key: str = ""
@@ -299,6 +301,8 @@ class AppConfig:
             default_provider=os.getenv("GRAINCHAIN_DEFAULT_PROVIDER", "local"),
             default_timeout=int(os.getenv("GRAINCHAIN_DEFAULT_TIMEOUT", "300")),
             max_concurrent_sandboxes=int(os.getenv("GRAINCHAIN_MAX_CONCURRENT", "10")),
+            blaxel_api_key=os.getenv("BL_API_KEY", ""),
+            blaxel_workspace=os.getenv("BL_WORKSPACE", ""),
             e2b_api_key=os.getenv("E2B_API_KEY", ""),
             morph_api_key=os.getenv("MORPH_API_KEY", ""),
             daytona_api_key=os.getenv("DAYTONA_API_KEY", ""),
@@ -392,6 +396,11 @@ class RobustExecutor:
 
 # Usage
 executor = RobustExecutor(max_retries=3)
+
+# Try with Blaxel
+result = await executor.execute_with_retry("print('Hello')", provider="blaxel")
+
+# Try with E2B
 result = await executor.execute_with_retry("print('Hello')", provider="e2b")
 ```
 

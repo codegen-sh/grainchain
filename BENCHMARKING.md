@@ -11,7 +11,7 @@ Grainchain now includes powerful analysis capabilities to help you make data-dri
 ```bash
 # Run benchmarks and analyze results
 grainchain benchmark --provider all
-grainchain analysis compare --provider1 local --provider2 e2b --chart
+grainchain analysis compare --provider1 local --provider2 blaxel --chart
 grainchain analysis report --format html --include-charts
 ```
 
@@ -90,6 +90,7 @@ grainchain benchmark --provider local
 
 1. **Try other providers** (requires API keys):
    ```bash
+   grainchain benchmark --provider blaxel
    grainchain benchmark --provider e2b
    grainchain benchmark --provider daytona
    grainchain benchmark --provider morph
@@ -170,6 +171,10 @@ python benchmarks/scripts/grainchain_benchmark.py --config my_config.json
 Set up your provider credentials:
 
 ```bash
+# Blaxel Provider (optional - can use CLI auth)
+BL_API_KEY=your_blaxel_api_key_here
+BL_WORKSPACE=your_workspace_here
+
 # E2B Provider
 E2B_API_KEY=your_e2b_api_key_here
 E2B_TEMPLATE=base

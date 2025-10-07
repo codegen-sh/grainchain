@@ -43,6 +43,7 @@ class Providers:
     """Provider constants for easier provider selection."""
 
     LOCAL = "local"
+    BLAXEL = "blaxel"
     E2B = "e2b"
     DAYTONA = "daytona"
     MORPH = "morph"
@@ -73,6 +74,56 @@ def create_local_sandbox(
         timeout=timeout, working_directory=working_directory, **kwargs
     )
     return Sandbox(provider=Providers.LOCAL, config=config)
+
+
+def create_blaxel_sandbox(
+    image: str = "blaxel/prod-base:latest", 
+    memory: int = 4096, 
+    ttl: str | int | None = None,
+    ttl_idle: str | None = None,
+    expires: str | None = None,
+    timeout: int = 60, 
+    **kwargs
+) -> Sandbox:
+    """
+    Create a Blaxel sandbox with sensible defaults.
+
+    Args:
+        image: Docker image to use (default: "blaxel/prod-base:latest")
+        memory: Memory in MB (default: 4096)
+        ttl: Time to live - accepts "30s", "10m", "2h" or seconds as int (optional)
+        ttl_idle: Idle timeout - accepts "30m", "1h", etc. (optional)
+        expires: Absolute expiration date in ISO 8601 format (optional)
+        timeout: Command timeout in seconds (default: 60)
+        **kwargs: Additional configuration options
+
+    Returns:
+        Configured Sandbox instance using Blaxel provider
+
+    Example:
+        >>> sandbox = create_blaxel_sandbox(memory=8192, ttl="1h", ttl_idle="30m")
+        >>> async with sandbox:
+        ...     result = await sandbox.execute("python --version")
+    """
+    provider_config = kwargs.get("provider_config", {})
+    provider_config.update({
+        "image": image,
+        "memory": memory,
+    })
+    if ttl is not None:
+        provider_config["ttl"] = ttl
+    if ttl_idle is not None:
+        provider_config["ttl_idle"] = ttl_idle
+    if expires is not None:
+        provider_config["expires"] = expires
+
+    config = SandboxConfig(
+        timeout=timeout,
+        provider_config=provider_config,
+        **{k: v for k, v in kwargs.items() if k != "provider_config"},
+    )
+
+    return Sandbox(provider=Providers.BLAXEL, config=config)
 
 
 def create_e2b_sandbox(template: str = "base", timeout: int = 60, **kwargs) -> Sandbox:
@@ -187,6 +238,7 @@ __all__ = [
     # Convenience functions
     "create_sandbox",
     "create_local_sandbox",
+    "create_blaxel_sandbox",
     "create_e2b_sandbox",
 ]
 

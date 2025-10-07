@@ -10,6 +10,19 @@ __all__ = [
 # when optional dependencies are not installed
 
 
+def get_blaxel_provider():
+    """Get Blaxel provider (lazy import)."""
+    try:
+        from grainchain.providers.blaxel import BlaxelProvider
+
+        return BlaxelProvider
+    except ImportError as e:
+        raise ImportError(
+            "Blaxel provider requires the 'blaxel' package. "
+            "Install it with: pip install grainchain[blaxel]"
+        ) from e
+
+
 def get_e2b_provider():
     """Get E2B provider (lazy import)."""
     try:

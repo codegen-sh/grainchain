@@ -14,7 +14,7 @@ Today, developers face an impossible choice: commit to a single sandbox provider
 
 ## The Problem We're Solving
 
-The explosion of sandbox providers—E2B, Modal, Daytona, Morph, and countless others—represents incredible innovation in cloud computing. But this innovation comes with a cost:
+The explosion of sandbox providers—Blaxel, E2B, Modal, Daytona, Morph, and countless others—represents incredible innovation in cloud computing. But this innovation comes with a cost:
 
 - **Developers are trapped** by vendor-specific APIs
 - **Innovation is stifled** by the fear of choosing the wrong provider
@@ -26,7 +26,7 @@ The explosion of sandbox providers—E2B, Modal, Daytona, Morph, and countless o
 ## Our Principles
 
 ### 1. **Provider Agnostic by Design**
-Write once, run anywhere. Your code should work seamlessly across E2B, Modal, Daytona, Morph, or any future provider that emerges.
+Write once, run anywhere. Your code should work seamlessly across Blaxel, E2B, Modal, Daytona, Morph, or any future provider that emerges.
 
 ### 2. **Simplicity Over Complexity**
 A unified API shouldn't mean a complicated API. We believe in clean, intuitive interfaces that make the complex simple.
@@ -64,7 +64,7 @@ async with Sandbox() as sandbox:
 ```
 
 ### ✅ **Provider Flexibility**
-Switch between E2B, Modal, Daytona, Morph, and Local providers with a single configuration change.
+Switch between Blaxel, E2B, Modal, Daytona, Morph, and Local providers with a single configuration change.
 
 ### ✅ **Production Ready**
 Built with async/await, comprehensive error handling, and battle-tested patterns.
@@ -90,7 +90,7 @@ But we're just getting started.
 
 ### **Phase 1: Foundation** ✅
 - Core API design and implementation
-- Support for major providers (E2B, Modal, Daytona, Morph, Local)
+- Support for major providers (Blaxel, E2B, Modal, Daytona, Morph, Local)
 - Production-ready packaging and distribution
 
 ### **Phase 2: Ecosystem** 🚧

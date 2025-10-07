@@ -17,6 +17,8 @@ grainchain --version
 grainchain benchmark --provider local
 
 # Check environment variables
+echo "BL_API_KEY: $BL_API_KEY"
+echo "BL_WORKSPACE: $BL_WORKSPACE"
 echo "E2B_API_KEY: $E2B_API_KEY"
 echo "MORPH_API_KEY: $MORPH_API_KEY"
 echo "DAYTONA_API_KEY: $DAYTONA_API_KEY"
@@ -106,12 +108,16 @@ uv run grainchain --version
 **Solutions**:
 ```bash
 # Set environment variables
+export BL_API_KEY="your-blaxel-api-key"
+export BL_WORKSPACE="your-blaxel-workspace"
 export E2B_API_KEY="your-e2b-api-key"
 export MORPH_API_KEY="your-morph-api-key"
 export DAYTONA_API_KEY="your-daytona-api-key"
 
 # Or create a .env file in your project directory
-echo "E2B_API_KEY=your-e2b-api-key" > .env
+echo "BL_API_KEY=your-blaxel-api-key" > .env
+echo "BL_WORKSPACE=your-blaxel-workspace" >> .env
+echo "E2B_API_KEY=your-e2b-api-key" >> .env
 echo "MORPH_API_KEY=your-morph-api-key" >> .env
 echo "DAYTONA_API_KEY=your-daytona-api-key" >> .env
 
@@ -122,9 +128,10 @@ env | grep API_KEY
 **Problem**: Invalid or expired API keys
 
 **Solutions**:
-1. **E2B**: Get a new API key from [E2B Dashboard](https://e2b.dev/dashboard)
-2. **Morph**: Get a new API key from [Morph Dashboard](https://morph.dev/dashboard)
-3. **Daytona**: Get a new API key from [Daytona Dashboard](https://daytona.io/dashboard)
+1. **Blaxel**: Get credentials from [Blaxel Dashboard](https://app.blaxel.ai/profile/security) or use `bl login YOUR-WORKSPACE`
+2. **E2B**: Get a new API key from [E2B Dashboard](https://e2b.dev/dashboard)
+3. **Morph**: Get a new API key from [Morph Dashboard](https://morph.dev/dashboard)
+4. **Daytona**: Get a new API key from [Daytona Dashboard](https://daytona.io/dashboard)
 
 ### Provider Connection Issues
 
