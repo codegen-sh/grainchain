@@ -240,7 +240,7 @@ async with Sandbox(provider="e2b") as sandbox:
 | Provider | Snapshot Type | Creation Speed | Restoration Speed | Preserves Processes | Notes |
 |----------|---------------|----------------|-------------------|-------------------|-------|
 | **Morph** | Memory | <250ms | <500ms | ✅ Yes | True pause/resume functionality |
-| **Blaxel** | Automatic | Instant | 25-50ms | ✅ Yes | Automatic state management |
+| **Blaxel** | Memory + Filesystem | 1-5s | 25-50ms | ✅ Yes | Automatic state management |
 | **E2B** | Filesystem | 2-10s | 5-15s | ❌ No | Template-based restoration |
 | **Local** | Filesystem | 1-5s | 1-3s | ❌ No | Directory-based snapshots |
 | **Daytona** | Filesystem | 3-8s | 5-12s | ❌ No | Workspace state preservation |
@@ -537,7 +537,7 @@ async with Sandbox(provider="docker", config=config) as sandbox:
 |---------|--------|-----|-------|---------|-------|-------|---------|
 | **Core Execution** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
 | **File Operations** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 |
-| **Filesystem Snapshots** | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | 🚧 |
+| **Filesystem Snapshots** | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | 🚧 |
 | **Memory Snapshots** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
 | **Terminate/Wake-up** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | 🚧 |
 | **Custom Docker** | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | 🚧 |
